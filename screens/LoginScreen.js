@@ -1,274 +1,113 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
   ActivityIndicator,
   Alert,
-  TouchableOpacity,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen({ navigation }) {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
-  const handleLogin = async () => {
+  async function handleLogin() {
     if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert('Missing details', 'Enter your email and password to continue.');
       return;
     }
 
     setLoading(true);
     try {
-      const response = await fetch('http://192.168.0.15:5002/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        Alert.alert('Login Failed', data.error || 'Invalid credentials');
-      } else {
-        Alert.alert('Success', `Welcome back, ${data.user.name}!`);
-        navigation.navigate('Home');
-      }
-    } catch (err) {
-      Alert.alert('Error', 'Unable to connect to server. Please check your internet connection.');
+      await signIn({ email, password });
+    } catch (error) {
+      Alert.alert('Login failed', error.message);
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
-      <StatusBar barStyle="light-content" backgroundColor="#0A66C2" />
-      <ScrollView
-        contentContainerStyle={styles.scrollContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerBox}>
-          <View style={styles.logoContainer}>
-            <Text style={styles.logoText}>👕</Text>
-          </View>
-          <Text style={styles.brandTitle}>DIPLOMATS</Text>
-          <Text style={styles.brandSubtitle}>DRYCLEANERS</Text>
-        </View>
-
-        <View style={styles.formContainer}>
-          <Text style={styles.createTitle}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Sign in to your account</Text>
-
-          <View style={styles.inputRow}>
-            <Text style={styles.icon}>📧</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Email Address"
-              placeholderTextColor="#999"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
+      <StatusBar barStyle="light-content" backgroundColor="#0d3d68" />
+      <LinearGradient colors={['#0d3d68', '#1a78c4', '#d8ecff']} style={styles.gradient}>
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.heroCard}>
+            <Image source={require('../assets/logo.png')} style={styles.logo} resizeMode="contain" />
           </View>
 
-          <View style={styles.inputRow}>
-            <Text style={styles.icon}>🔒</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor="#999"
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={setPassword}
-            />
-            <TouchableOpacity
-              onPress={() => setShowPassword(!showPassword)}
-              style={styles.eyeIcon}
-            >
-              <Text style={styles.eyeIconText}>
-                {showPassword ? '👁️' : '👁️‍🗨️'}
-              </Text>
+          <View style={styles.formCard}>
+            <Text style={styles.title}>Welcome back</Text>
+            <Text style={styles.subtitle}>Sign in as a customer, staff admin, or super admin.</Text>
+
+            <Text style={styles.label}>Email</Text>
+            <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" placeholderTextColor="#8292a8" style={styles.input} />
+
+            <Text style={styles.label}>Password</Text>
+            <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" placeholderTextColor="#8292a8" style={styles.input} />
+
+            <TouchableOpacity style={styles.primaryButton} onPress={handleLogin} disabled={loading}>
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>Sign in</Text>}
             </TouchableOpacity>
-          </View>
 
-          <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword')}>
-            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-            onPress={handleLogin}
-            disabled={loading}
-            activeOpacity={0.8}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.loginButtonText}>Sign In</Text>
-            )}
-          </TouchableOpacity>
-
-          <View style={styles.signupContainer}>
-            <Text style={styles.signupText}>Don't have an account? </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-              <Text style={styles.signupLink}>Sign Up</Text>
+            <TouchableOpacity onPress={() => Alert.alert('Password reset', 'Use the reset email flow from the backend route once SMTP is configured.')}>
+              <Text style={styles.secondaryLink}>Forgot password?</Text>
             </TouchableOpacity>
+
+            <View style={styles.footerRow}>
+              <Text style={styles.footerText}>New customer?</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
+                <Text style={styles.footerLink}>Create an account</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </LinearGradient>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8f9fa',
+  container: { flex: 1 },
+  gradient: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
+  heroCard: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 320,
+    borderRadius: 28,
+    backgroundColor: '#eff7ff',
+    padding: 16,
+    shadowColor: '#0a2744',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.2,
+    shadowRadius: 22,
+    elevation: 6,
   },
-  scrollContainer: {
-    flexGrow: 1,
-  },
-  headerBox: {
-    backgroundColor: '#0A66C2',
-    paddingTop: 60,
-    paddingBottom: 40,
-    alignItems: 'center',
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
-  },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  logoText: {
-    fontSize: 40,
-  },
-  brandTitle: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  brandSubtitle: {
-    color: '#fff',
-    fontSize: 16,
-    opacity: 0.9,
-    letterSpacing: 2,
-  },
-  formContainer: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 24,
-  },
-  createTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1a1a1a',
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: '#666',
-    marginBottom: 24,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  icon: {
-    fontSize: 20,
-    marginRight: 12,
-    backgroundColor: '#f0f7ff',
-    padding: 8,
-    borderRadius: 8,
-  },
-  input: {
-    flex: 1,
-    height: 48,
-    fontSize: 16,
-    color: '#333',
-  },
-  eyeIcon: {
-    padding: 8,
-  },
-  eyeIconText: {
-    fontSize: 20,
-  },
-  forgotPassword: {
-    alignSelf: 'flex-end',
-    marginBottom: 24,
-  },
-  forgotPasswordText: {
-    color: '#0A66C2',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  loginButton: {
-    backgroundColor: '#0A66C2',
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginBottom: 20,
-    shadowColor: '#0A66C2',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  loginButtonDisabled: {
-    opacity: 0.7,
-  },
-  loginButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
-  signupContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  signupText: {
-    fontSize: 15,
-    color: '#666',
-  },
-  signupLink: {
-    fontSize: 15,
-    color: '#0A66C2',
-    fontWeight: '600',
-  },
+  logo: { width: '100%', height: 260 },
+  formCard: { marginTop: 24, borderRadius: 28, backgroundColor: '#fffaf0', padding: 22 },
+  title: { color: '#102e4a', fontSize: 30, fontWeight: '800' },
+  subtitle: { color: '#586f87', marginTop: 10, lineHeight: 22 },
+  label: { color: '#173454', fontWeight: '700', marginTop: 18, marginBottom: 8 },
+  input: { borderRadius: 16, backgroundColor: '#eef5fc', paddingHorizontal: 14, paddingVertical: 15, color: '#173454' },
+  primaryButton: { marginTop: 22, borderRadius: 18, paddingVertical: 16, alignItems: 'center', backgroundColor: '#0d6dff' },
+  primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  secondaryLink: { marginTop: 18, color: '#0d6dff', fontWeight: '700', textAlign: 'center' },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 20, flexWrap: 'wrap' },
+  footerText: { color: '#586f87' },
+  footerLink: { color: '#0d6dff', fontWeight: '800' },
 });

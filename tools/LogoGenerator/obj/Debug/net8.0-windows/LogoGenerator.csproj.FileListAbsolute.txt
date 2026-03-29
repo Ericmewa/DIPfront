@@ -1,0 +1,15 @@
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\bin\Debug\net8.0-windows\LogoGenerator.exe
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\bin\Debug\net8.0-windows\LogoGenerator.deps.json
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\bin\Debug\net8.0-windows\LogoGenerator.runtimeconfig.json
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\bin\Debug\net8.0-windows\LogoGenerator.dll
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\bin\Debug\net8.0-windows\LogoGenerator.pdb
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.AssemblyInfoInputs.cache
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.AssemblyInfo.cs
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.csproj.CoreCompileInputs.cache
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.sourcelink.json
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.dll
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\refint\LogoGenerator.dll
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.pdb
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\LogoGenerator.genruntimeconfig.cache
+c:\Users\Eric.Mewa\DDLfront\tools\LogoGenerator\obj\Debug\net8.0-windows\ref\LogoGenerator.dll

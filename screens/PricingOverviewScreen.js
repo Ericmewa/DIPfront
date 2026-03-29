@@ -1,24 +1,23 @@
-
 import React from 'react';
-import { View, Text, FlatList, StyleSheet, Image, Animated } from 'react-native';
-import TouchableScale from 'react-native-touchable-scale';
+import { View, Text, StyleSheet, Image, Animated } from 'react-native';
 
-const pricingData = [
-  { id: '1', service: 'Dry Cleaning', price: '$10 per item' },
-  { id: '2', service: 'Wash & Fold', price: '$5 per kg' },
-  { id: '3', service: 'Ironing', price: '$3 per item' },
-  // Add more services and prices as needed
+const serviceFlow = [
+  'Request the service and schedule pickup.',
+  'The items are collected and assessed at the shop.',
+  'An invoice is sent to the customer by email with the final service charge.',
+  'Once cleaning is complete, the customer receives a ready-for-pickup or delivery update.',
 ];
 
-const PricingOverviewScreen = ({ navigation }) => {
+const PricingOverviewScreen = () => {
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
+
   React.useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 600,
       useNativeDriver: true,
     }).start();
-  }, []);
+  }, [fadeAnim]);
 
   return (
     <Animated.View style={[styles.container, { opacity: fadeAnim }]}> 
@@ -27,18 +26,22 @@ const PricingOverviewScreen = ({ navigation }) => {
         <Text style={styles.brandTitle}>DIPLOMATS</Text>
         <Text style={styles.brandSubtitle}>DRYCLEANERS</Text>
       </View>
-      <Text style={styles.createTitle}>Pricing Overview</Text>
-      <FlatList
-        data={pricingData}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.priceItem}>
-            <Text style={styles.service}>{item.service}</Text>
-            <Text style={styles.price}>{item.price}</Text>
-          </View>
-        )}
-        contentContainerStyle={{ paddingBottom: 24 }}
-      />
+      <Text style={styles.createTitle}>Service Assessment</Text>
+      <Text style={styles.leadText}>
+        Diplomats Drycleaners does not show fixed public prices in the app. Charges are confirmed after the garments or household items are received and assessed at the shop.
+      </Text>
+      {serviceFlow.map((step) => (
+        <View key={step} style={styles.infoItem}>
+          <Text style={styles.infoBullet}>•</Text>
+          <Text style={styles.infoText}>{step}</Text>
+        </View>
+      ))}
+      <View style={styles.noticeCard}>
+        <Text style={styles.noticeTitle}>Invoice policy</Text>
+        <Text style={styles.noticeText}>
+          Final pricing, item details, and delivery timing are shared by email once the order is checked in by the laundromat team.
+        </Text>
+      </View>
     </Animated.View>
   );
 };
@@ -87,27 +90,47 @@ const styles = StyleSheet.create({
     color: '#222',
     marginLeft: 4,
   },
-  priceItem: {
+  leadText: {
+    color: '#42576e',
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 18,
+    marginLeft: 4,
+  },
+  infoItem: {
     padding: 15,
     borderRadius: 8,
     marginBottom: 10,
-    backgroundColor: '#007bff',
+    backgroundColor: '#f2f8ff',
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    shadowColor: '#007bff',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18,
-    shadowRadius: 4,
-    elevation: 2,
+    alignItems: 'flex-start',
   },
-  service: {
-    fontSize: 16,
-    color: '#fff',
+  infoBullet: {
+    fontSize: 18,
+    color: '#007bff',
     fontWeight: 'bold',
+    marginRight: 10,
   },
-  price: {
+  infoText: {
+    flex: 1,
+    fontSize: 15,
+    color: '#294766',
+    lineHeight: 21,
+  },
+  noticeCard: {
+    marginTop: 10,
+    padding: 18,
+    borderRadius: 12,
+    backgroundColor: '#fff5d8',
+  },
+  noticeTitle: {
+    color: '#85531d',
     fontSize: 16,
-    color: '#fff',
     fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  noticeText: {
+    color: '#6b5734',
+    lineHeight: 21,
   },
 });

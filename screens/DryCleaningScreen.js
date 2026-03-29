@@ -13,24 +13,25 @@ import {
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { apiFetch } from '../config/api';
 
 const garmentTypes = [
-  { id: 1, name: 'Suit (2-piece)', basePrice: 15.99, icon: '👔' },
-  { id: 2, name: 'Dress', basePrice: 12.99, icon: '👗' },
-  { id: 3, name: 'Dress Shirt', basePrice: 4.99, icon: '👕' },
-  { id: 4, name: 'Blouse', basePrice: 5.99, icon: '👚' },
-  { id: 5, name: 'Tie', basePrice: 3.99, icon: '👔' },
-  { id: 6, name: 'Sweater', basePrice: 7.99, icon: '🧥' },
-  { id: 7, name: 'Coat/Jacket', basePrice: 14.99, icon: '🧥' }
+  { id: 1, name: 'Suit (2-piece)', icon: '👔' },
+  { id: 2, name: 'Dress', icon: '👗' },
+  { id: 3, name: 'Dress Shirt', icon: '👕' },
+  { id: 4, name: 'Blouse', icon: '👚' },
+  { id: 5, name: 'Tie', icon: '👔' },
+  { id: 6, name: 'Sweater', icon: '🧥' },
+  { id: 7, name: 'Coat/Jacket', icon: '🧥' }
 ];
 
 const fabricTypes = [
-  { label: 'Cotton', value: 'cotton', upcharge: 0 },
-  { label: 'Silk (premium)', value: 'silk', upcharge: 5 },
-  { label: 'Wool (premium)', value: 'wool', upcharge: 3 },
-  { label: 'Linen', value: 'linen', upcharge: 2 },
-  { label: 'Polyester', value: 'polyester', upcharge: 0 },
-  { label: 'Rayon', value: 'rayon', upcharge: 1 }
+  { label: 'Cotton', value: 'cotton' },
+  { label: 'Silk', value: 'silk' },
+  { label: 'Wool', value: 'wool' },
+  { label: 'Linen', value: 'linen' },
+  { label: 'Polyester', value: 'polyester' },
+  { label: 'Rayon', value: 'rayon' }
 ];
 
 const DryCleaningScreen = ({ navigation }) => {
@@ -54,20 +55,6 @@ const DryCleaningScreen = ({ navigation }) => {
     });
   };
 
-  const calculateItemPrice = (item) => {
-    const fabricUpcharge = fabricTypes.find(f => f.value === fabricType)?.upcharge || 0;
-    const stainFee = stainTreatment ? 2 : 0;
-    return (item.basePrice + fabricUpcharge + stainFee) * (selectedItems[item.id] || 0);
-  };
-
-  const calculateSubtotal = () => {
-    return garmentTypes.reduce((sum, item) => sum + calculateItemPrice(item), 0);
-  };
-
-  const calculateExpressFee = () => expressService ? calculateSubtotal() * 0.5 : 0;
-
-  const calculateTotal = () => calculateSubtotal() + calculateExpressFee();
-
   const validateOrder = () => {
     if (Object.keys(selectedItems).length === 0) {
       Alert.alert('Error', 'Please select at least one item');
@@ -80,8 +67,6 @@ const DryCleaningScreen = ({ navigation }) => {
   const userId = 'USER_ID_PLACEHOLDER'; // TODO: Replace with real user ID
 
   // Backend API URL
-  const API_URL = 'http://192.168.0.15:5002/orders'; // Update with your backend IP/port
-
   const handleSchedulePickup = async () => {
     if (!validateOrder()) return;
     setLoading(true);
@@ -95,9 +80,9 @@ const DryCleaningScreen = ({ navigation }) => {
         specialInstructions,
         photos,
         expressService,
-        total: calculateTotal()
+        total: 0
       };
-      const response = await fetch(API_URL, {
+      const response = await apiFetch('/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(orderData)
@@ -128,9 +113,9 @@ const DryCleaningScreen = ({ navigation }) => {
         specialInstructions,
         photos,
         expressService,
-        total: calculateTotal()
+        total: 0
       };
-      const response = await fetch(API_URL, {
+      const response = await apiFetch('/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(orderData)
@@ -187,7 +172,6 @@ const DryCleaningScreen = ({ navigation }) => {
             <View key={item.id} style={styles.gridItem}>
               <Text style={styles.garmentIcon}>{item.icon}</Text>
               <Text style={styles.garmentName}>{item.name}</Text>
-              <Text style={styles.garmentPrice}>${item.basePrice.toFixed(2)}</Text>
               <View style={styles.quantitySelector}>
                 <TouchableOpacity
                   style={styles.quantityButton}
@@ -217,7 +201,7 @@ const DryCleaningScreen = ({ navigation }) => {
               {fabricTypes.map((fabric) => (
                 <Picker.Item
                   key={fabric.value}
-                  label={`${fabric.label}${fabric.upcharge > 0 ? ` (+$${fabric.upcharge})` : ''}`}
+                  label={fabric.label}
                   value={fabric.value}
                 />
               ))}
@@ -231,7 +215,7 @@ const DryCleaningScreen = ({ navigation }) => {
           <View style={[styles.checkbox, stainTreatment && styles.checkboxChecked]}>
             {stainTreatment && <Icon name="check" size={16} color="#fff" />}
           </View>
-          <Text style={styles.checkboxLabel}>Stain treatment (+$2 per item)</Text>
+          <Text style={styles.checkboxLabel}>Stain treatment requested</Text>
         </TouchableOpacity>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Special Instructions</Text>
@@ -265,7 +249,7 @@ const DryCleaningScreen = ({ navigation }) => {
           </ScrollView>
         </View>
         <View style={styles.toggleContainer}>
-          <Text style={styles.toggleLabel}>Express Service (Same-day, +50%)</Text>
+          <Text style={styles.toggleLabel}>Express Service Request (Same-day, subject to assessment)</Text>
           <TouchableOpacity
             style={[styles.toggle, expressService && styles.toggleActive]}
             onPress={() => setExpressService(!expressService)}
@@ -274,27 +258,10 @@ const DryCleaningScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
         <View style={styles.priceCard}>
-          <Text style={styles.priceCardTitle}>Price Breakdown</Text>
-          <View style={styles.priceRow}>
-            <Text>Items subtotal</Text>
-            <Text>${calculateSubtotal().toFixed(2)}</Text>
-          </View>
-          {stainTreatment && (
-            <View style={styles.priceRow}>
-              <Text>Stain treatment fee</Text>
-              <Text>+${(Object.values(selectedItems).reduce((a, b) => a + b, 0) * 2).toFixed(2)}</Text>
-            </View>
-          )}
-          {expressService && (
-            <View style={styles.priceRow}>
-              <Text>Express service (50%)</Text>
-              <Text>+${calculateExpressFee().toFixed(2)}</Text>
-            </View>
-          )}
-          <View style={[styles.priceRow, styles.totalRow]}>
-            <Text style={styles.totalText}>Total</Text>
-            <Text style={styles.totalAmount}>${calculateTotal().toFixed(2)}</Text>
-          </View>
+          <Text style={styles.priceCardTitle}>Invoice Sent After Assessment</Text>
+          <Text style={styles.assessmentCopy}>
+            Prices are not shown in advance. Once the items reach Diplomats Drycleaners, the team assesses the garments and sends the invoice by email with the final amount and delivery timeline.
+          </Text>
         </View>
         <View style={styles.buttonContainer}>
           <TouchableOpacity
@@ -388,7 +355,6 @@ const styles = StyleSheet.create({
   },
   garmentIcon: { fontSize: 32, marginBottom: 4 },
   garmentName: { fontSize: 13, fontWeight: '500', textAlign: 'center' },
-  garmentPrice: { fontSize: 15, fontWeight: 'bold', color: '#4A90E2', marginVertical: 4 },
   quantitySelector: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   quantityButton: {
     width: 28, height: 28, backgroundColor: '#f0f0f0', borderRadius: 14,
@@ -413,10 +379,7 @@ const styles = StyleSheet.create({
   toggleCircleActive: { transform: [{ translateX: 18 }] },
   priceCard: { backgroundColor: '#fff', padding: 16, margin: 16, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
   priceCardTitle: { fontSize: 16, fontWeight: '600', marginBottom: 10 },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  totalRow: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#eee' },
-  totalText: { fontSize: 16, fontWeight: 'bold' },
-  totalAmount: { fontSize: 18, fontWeight: 'bold', color: '#4A90E2' },
+  assessmentCopy: { color: '#5b738e', lineHeight: 21 },
   buttonContainer: { flexDirection: 'row', padding: 16, gap: 12 },
   button: { flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   primaryButton: { backgroundColor: '#4A90E2' },

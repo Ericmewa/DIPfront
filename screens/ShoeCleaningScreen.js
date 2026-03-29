@@ -1,53 +1,4 @@
-// ShoeCleaningScreen.js
-// Complete Shoe Cleaning ordering screen for laundromat app
-// Includes: UI, state, price logic, validation, navigation, add-ons, accessibility
-
-  // State declarations
-  // All user selections and form state
-  // Add a new shoe entry
-  // Handles adding a shoe type to the order
-  // Update shoe entry
-  // Handles updating shoe details (quantity, material, condition)
-  // Remove shoe entry
-  // Handles removing a shoe from the order
-  // Calculate shoe price
-  // Returns price for shoe entry including cleaning level, material, condition
-  // Calculate base total
-  // Returns subtotal for all shoe entries
-  // Calculate add-ons total
-  // Returns subtotal for all selected add-ons
-  // Calculate total pairs
-  // Returns total pairs of shoes in the order
-  // Calculate final total
-  // Returns total price for the order
-  // Validate order
-  // Checks if at least one shoe entry is present
-  // Handle schedule pickup
-  // Handles navigation to pickup scheduling with order data
-  // Handle add to cart
-  // Handles saving order to cart
-  // Quick repeat previous order
-  // Loads previous order state for quick repeat
-  // Reset form
-  // Resets all form fields to default
-  // Simulate previous order fetch
-  // Loads previous order for quick repeat
-  // UI Components
-  // All UI sections rendered below
-  {/* Header: Title, back, cart */}
-  {/* Hero Section: Service description, badges */}
-  {/* Cleaning Level Selector: Horizontal scroll */}
-  {/* Shoe Type Selection Grid: Shoe cards, add button */}
-  {/* Shoe Entry Detail Cards: Quantity, material, condition, price */}
-  {/* Add-Ons Section: Add-on cards, toggle selection */}
-  {/* Special Instructions: Text input for instructions */}
-  {/* Price Breakdown Card: All price details */}
-  {/* Care Guide Accordion: Collapsible info */}
-  {/* Action Buttons: Add to cart, schedule pickup */}
-  {/* Related Services Section: Dry Cleaning, Alterations links */}
-  {/* Quick Repeat Previous Order: Repeat, reset buttons */}
-
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -55,64 +6,45 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Modal,
   ActivityIndicator,
   Alert,
-  Image,
 } from 'react-native';
 import { Ionicons, MaterialIcons, FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
-// Pricing and options
-const shoeCleaningPricing = {
-  shoeTypes: [
-    { id: 'sneakers', name: 'Sneakers/Athletic', basePrice: 15.99, icon: '👟', description: 'Canvas, mesh, synthetic', careLevels: ['standard', 'premium', 'quick'] },
-    { id: 'leather-dress', name: 'Leather Dress Shoes', basePrice: 18.99, icon: '👞', description: 'Genuine leather, patent leather', careLevels: ['standard', 'premium'] },
-    { id: 'canvas', name: 'Canvas Shoes', basePrice: 14.99, icon: '👟', description: 'Fabric, espadrilles', careLevels: ['standard', 'quick'] },
-    { id: 'boots-ankle', name: 'Ankle Boots', basePrice: 22.99, icon: '👢', description: 'Up to 6" height', careLevels: ['standard', 'premium'] },
-    { id: 'boots-knee', name: 'Knee-High Boots', basePrice: 29.99, icon: '👢', description: 'Over 6" height', careLevels: ['standard', 'premium'] },
-    { id: 'suede', name: 'Suede', basePrice: 24.99, icon: '👞', description: 'Specialized suede care', careLevels: ['premium'] },
-    { id: 'sandals', name: 'Sandals/Flip Flops', basePrice: 9.99, icon: '🩴', description: 'Quick refresh', careLevels: ['quick'] }
-  ],
-  cleaningLevels: [
-    { id: 'quick', name: 'Quick Refresh', price: 0, description: 'Surface clean, deodorize, light spot treatment', turnaround: '24 hours', includes: ['Surface cleaning', 'Deodorizing', 'Light spot treatment'] },
-    { id: 'standard', name: 'Standard Deep Clean', price: 0, description: 'Deep clean, deodorize, stain treatment', turnaround: '48 hours', includes: ['Deep scrubbing', 'Stain treatment', 'Deodorizing', 'Laces cleaned'] },
-    { id: 'premium', name: 'Premium Restore', price: 10, description: 'Deep clean + conditioning + waterproofing', turnaround: '72 hours', includes: ['Deep clean', 'Stain treatment', 'Conditioning', 'Waterproofing', 'Color restoration', 'New laces'] }
-  ],
-  addOns: [
-    { id: 'waterproofing', name: 'Waterproofing Treatment', price: 5.99, icon: '💧' },
-    { id: 'color-restore', name: 'Color Restoration', price: 7.99, icon: '🎨' },
-    { id: 'scuff-removal', name: 'Scuff Mark Removal', price: 3.99, icon: '✨' },
-    { id: 'lace-replacement', name: 'New Laces (white)', price: 2.99, icon: '🪢' },
-    { id: 'lace-replacement-color', name: 'New Laces (colored)', price: 3.99, icon: '🎨' },
-    { id: 'insole-replacement', name: 'New Insoles', price: 8.99, icon: '👣' }
-  ],
-  materialUpcharges: {
-    'suede': 5,
-    'exotic-leather': 10,
-    'patent': 3
-  }
-};
+const shoeTypes = [
+  { id: 'sneakers', name: 'Sneakers/Athletic', icon: '👟', description: 'Canvas, mesh, and everyday trainers.' },
+  { id: 'leather-dress', name: 'Leather Dress Shoes', icon: '👞', description: 'Formal leather and office shoes.' },
+  { id: 'canvas', name: 'Canvas Shoes', icon: '🥿', description: 'Fabric shoes and casual slip-ons.' },
+  { id: 'boots-ankle', name: 'Ankle Boots', icon: '🥾', description: 'Short boots and structured ankle pairs.' },
+  { id: 'boots-knee', name: 'Tall Boots', icon: '👢', description: 'Long boots needing extra interior care.' },
+  { id: 'sandals', name: 'Sandals/Slides', icon: '🩴', description: 'Open footwear and light refresh jobs.' },
+];
 
-const cleaningLevels = shoeCleaningPricing.cleaningLevels;
-const addOns = shoeCleaningPricing.addOns;
+const cleaningLevels = [
+  { id: 'quick', name: 'Quick Refresh', description: 'Surface clean and deodorize.' },
+  { id: 'standard', name: 'Standard Deep Clean', description: 'Deep clean with stain attention.' },
+  { id: 'premium', name: 'Premium Restore', description: 'Detailed restoration for delicate or heavily worn pairs.' },
+];
+
+const addOns = [
+  { id: 'waterproofing', name: 'Waterproofing Treatment', icon: '💧' },
+  { id: 'color-restore', name: 'Color Restoration', icon: '🎨' },
+  { id: 'scuff-removal', name: 'Scuff Mark Removal', icon: '✨' },
+  { id: 'lace-replacement', name: 'Lace Replacement', icon: '🪢' },
+  { id: 'insole-refresh', name: 'Insole Refresh', icon: '👣' },
+];
 
 export default function ShoeCleaningScreen() {
   const navigation = useNavigation();
-
-  // State declarations
-  const [shoeEntries, setShoeEntries] = useState([]); // Each entry: { id, type, quantity, material, condition, photos, notes }
+  const [shoeEntries, setShoeEntries] = useState([]);
   const [cleaningLevel, setCleaningLevel] = useState('standard');
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [specialInstructions, setSpecialInstructions] = useState('');
-  const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [expandedShoe, setExpandedShoe] = useState(null);
   const [showCareGuide, setShowCareGuide] = useState(false);
-  const [error, setError] = useState('');
   const [previousOrder, setPreviousOrder] = useState(null);
 
-  // Add a new shoe entry
   const addShoeEntry = (shoeType) => {
     const newEntry = {
       id: Date.now().toString(),
@@ -120,854 +52,556 @@ export default function ShoeCleaningScreen() {
       quantity: 1,
       material: 'standard',
       condition: 'good',
-      photos: [],
-      notes: ''
+      notes: '',
     };
-    setShoeEntries([...shoeEntries, newEntry]);
-    setExpandedShoe(newEntry.id);
+
+    setShoeEntries((current) => [...current, newEntry]);
   };
 
-  // Update shoe entry
   const updateShoeEntry = (entryId, updates) => {
-    setShoeEntries(prev => prev.map(entry => entry.id === entryId ? { ...entry, ...updates } : entry));
+    setShoeEntries((current) => current.map((entry) => (entry.id === entryId ? { ...entry, ...updates } : entry)));
   };
 
-  // Remove shoe entry
   const removeShoeEntry = (entryId) => {
-    setShoeEntries(prev => prev.filter(entry => entry.id !== entryId));
-    if (expandedShoe === entryId) setExpandedShoe(null);
+    setShoeEntries((current) => current.filter((entry) => entry.id !== entryId));
   };
 
-  // Calculate shoe price
-  const calculateShoePrice = (entry) => {
-    const shoeType = shoeCleaningPricing.shoeTypes.find(s => s.id === entry.type);
-    if (!shoeType) return 0;
-    let price = shoeType.basePrice * entry.quantity;
-    if (cleaningLevel === 'premium') price += entry.quantity * 10;
-    if (entry.material === 'suede') price += entry.quantity * 5;
-    if (entry.material === 'exotic') price += entry.quantity * 10;
-    if (entry.condition === 'very-dirty') price = price * 1.2;
-    return price;
+  const toggleAddOn = (addOnId) => {
+    setSelectedAddOns((current) => (
+      current.includes(addOnId)
+        ? current.filter((value) => value !== addOnId)
+        : [...current, addOnId]
+    ));
   };
 
-  // Calculate base total
-  const calculateBaseTotal = () => shoeEntries.reduce((total, entry) => total + calculateShoePrice(entry), 0);
+  const totalPairs = shoeEntries.reduce((sum, entry) => sum + entry.quantity, 0);
 
-  // Calculate add-ons total
-  const calculateAddOnsTotal = () => selectedAddOns.reduce((total, addOnId) => {
-    const addOn = addOns.find(a => a.id === addOnId);
-    return total + (addOn?.price || 0);
-  }, 0);
-
-  // Calculate total pairs
-  const getTotalPairs = () => shoeEntries.reduce((total, entry) => total + entry.quantity, 0);
-
-  // Calculate final total
-  const calculateTotal = () => calculateBaseTotal() + calculateAddOnsTotal();
-
-  // Validate order
   const validateOrder = () => {
     if (shoeEntries.length === 0) {
-      setError('Please add at least one pair of shoes');
+      Alert.alert('Error', 'Add at least one shoe type to continue.');
       return false;
     }
-    setError('');
+
+    if (specialInstructions.length > 400) {
+      Alert.alert('Error', 'Special instructions must be under 400 characters.');
+      return false;
+    }
+
     return true;
   };
 
-  // Handle schedule pickup
+  const buildOrderData = () => ({
+    serviceType: 'shoe-cleaning',
+    shoeEntries,
+    cleaningLevel,
+    selectedAddOns,
+    specialInstructions,
+    total: 0,
+    pricingStatus: 'assessment-required',
+  });
+
   const handleSchedulePickup = () => {
     if (!validateOrder()) return;
+
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      const orderData = {
-        serviceType: 'shoe-cleaning',
-        cleaningLevel,
-        shoeEntries: shoeEntries.map(entry => ({ ...entry, price: calculateShoePrice(entry) })),
-        addOns: selectedAddOns,
-        specialInstructions,
-        photos,
-        pairCount: getTotalPairs(),
-        baseTotal: calculateBaseTotal(),
-        addOnsTotal: calculateAddOnsTotal(),
-        total: calculateTotal()
-      };
-      navigation.navigate('PickupSchedule', { orderData });
-    }, 1200);
+      navigation.navigate('PickupSchedule', { orderData: buildOrderData() });
+    }, 900);
   };
 
-  // Handle add to cart
   const handleAddToCart = () => {
     if (!validateOrder()) return;
+
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      Alert.alert('Added to Cart', 'Your Shoe Cleaning order has been added to the cart.');
-    }, 800);
+      Alert.alert('Added to Cart', 'Your shoe cleaning request was saved without a preset price.');
+    }, 700);
   };
 
-  // Quick repeat previous order
   const handleRepeatOrder = () => {
     if (!previousOrder) return;
+
     setShoeEntries(previousOrder.shoeEntries);
     setCleaningLevel(previousOrder.cleaningLevel);
     setSelectedAddOns(previousOrder.selectedAddOns);
     setSpecialInstructions(previousOrder.specialInstructions);
-    setPhotos(previousOrder.photos);
   };
 
-  // Reset form
   const handleReset = () => {
     setShoeEntries([]);
     setCleaningLevel('standard');
     setSelectedAddOns([]);
     setSpecialInstructions('');
-    setPhotos([]);
-    setError('');
   };
 
-  // Simulate previous order fetch
   useEffect(() => {
     setPreviousOrder({
       shoeEntries: [
-        { id: '1', type: 'sneakers', quantity: 2, material: 'standard', condition: 'worn', photos: [], notes: 'Mud stains on soles.' }
+        {
+          id: 'previous-1',
+          type: 'sneakers',
+          quantity: 2,
+          material: 'mesh',
+          condition: 'worn',
+          notes: 'Focus on midsoles and odor removal.',
+        },
       ],
       cleaningLevel: 'premium',
       selectedAddOns: ['waterproofing'],
-      specialInstructions: 'Please focus on deodorizing.',
-      photos: [],
+      specialInstructions: 'Please protect the logo print and avoid harsh bleach on the uppers.',
     });
   }, []);
 
-  // UI Components
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 32 }}>
-      {/* Header */}
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color="#2D3436" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Shoe Cleaning</Text>
         <TouchableOpacity style={styles.headerBtn}>
-          <MaterialIcons name="shopping-cart" size={24} color="#333" />
-          <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>1</Text></View>
+          <MaterialIcons name="shopping-cart" size={24} color="#2D3436" />
         </TouchableOpacity>
       </View>
 
-      {/* Hero Section */}
       <View style={styles.heroCard}>
-        <Text style={styles.heroTitle}>Fresh Kicks, Clean Kicks</Text>
-        <Text style={styles.heroDesc}>Professional shoe cleaning and restoration. From sneakers to boots, we bring them back to life.</Text>
-        <View style={styles.badgeRow}>
-          <FontAwesome name="tint" size={16} color="#4A90E2" />
-          <Text style={styles.badgeText}>Deep Cleaning</Text>
-          <FontAwesome name="star" size={16} color="#4A90E2" style={{ marginLeft: 8 }} />
-          <Text style={styles.badgeText}>Deodorizing</Text>
-          <FontAwesome name="shield" size={16} color="#4A90E2" style={{ marginLeft: 8 }} />
-          <Text style={styles.badgeText}>Waterproofing Available</Text>
+        <Text style={styles.heroTitle}>Restore Every Step</Text>
+        <Text style={styles.heroText}>Pick the shoe types, care depth, and finishing extras you need. Diplomats Drycleaners confirms the final invoice after inspecting the pair condition.</Text>
+        <View style={styles.heroBadge}>
+          <FontAwesome name="shield" size={16} color="#8B5E1A" />
+          <Text style={styles.heroBadgeText}>Assessment-first pricing</Text>
         </View>
       </View>
 
-      {/* Cleaning Level Selector */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.levelScroll}>
-        {cleaningLevels.map(level => (
-          <TouchableOpacity
-            key={level.id}
-            style={[styles.levelCard, cleaningLevel === level.id && styles.levelSelected]}
-            onPress={() => setCleaningLevel(level.id)}
-            disabled={loading}
-          >
-            <Text style={styles.levelName}>{level.name}</Text>
-            <Text style={styles.levelDesc}>{level.description}</Text>
-            <Text style={styles.levelTurnaround}>{level.turnaround}</Text>
-            {level.price > 0 && <Text style={styles.levelUpcharge}>+${level.price.toFixed(2)}</Text>}
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      {/* Shoe Type Selection Grid */}
       <View style={styles.card}>
-        <Text style={styles.sectionLabel}>What shoes are we cleaning?</Text>
-        <View style={styles.gridRow}>
-          {shoeCleaningPricing.shoeTypes.map(shoeType => (
-            <TouchableOpacity 
-              key={shoeType.id}
-              style={styles.shoeTypeCard}
-              onPress={() => addShoeEntry(shoeType)}
+        <Text style={styles.sectionTitle}>Cleaning Level</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {cleaningLevels.map((level) => (
+            <TouchableOpacity
+              key={level.id}
+              style={[styles.choiceCard, cleaningLevel === level.id && styles.choiceCardSelected]}
+              onPress={() => setCleaningLevel(level.id)}
               disabled={loading}
             >
-              <Text style={styles.shoeIcon}>{shoeType.icon}</Text>
-              <Text style={styles.shoeName}>{shoeType.name}</Text>
-              <Text style={styles.shoePrice}>${shoeType.basePrice.toFixed(2)}</Text>
-              <Text style={styles.shoeDescription}>{shoeType.description}</Text>
-              <View style={styles.addButton}><Text style={styles.addButtonText}>+ Add</Text></View>
+              <Text style={styles.choiceTitle}>{level.name}</Text>
+              <Text style={styles.choiceDescription}>{level.description}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Add Shoe Types</Text>
+        <View style={styles.typeGrid}>
+          {shoeTypes.map((shoeType) => (
+            <TouchableOpacity key={shoeType.id} style={styles.typeCard} onPress={() => addShoeEntry(shoeType)} disabled={loading}>
+              <Text style={styles.typeIcon}>{shoeType.icon}</Text>
+              <Text style={styles.typeName}>{shoeType.name}</Text>
+              <Text style={styles.typeDescription}>{shoeType.description}</Text>
+              <Text style={styles.typeAction}>Add</Text>
             </TouchableOpacity>
           ))}
         </View>
       </View>
 
-      {/* Shoe Entry Detail Cards */}
-      {shoeEntries.map(entry => (
-        <View key={entry.id} style={styles.entryCard}>
-          <View style={styles.entryHeader}>
-            <Text style={styles.entryTitle}>{shoeCleaningPricing.shoeTypes.find(s => s.id === entry.type)?.icon} {shoeCleaningPricing.shoeTypes.find(s => s.id === entry.type)?.name}</Text>
-            <TouchableOpacity onPress={() => removeShoeEntry(entry.id)}>
-              <Ionicons name="close" size={20} color="#999" />
-            </TouchableOpacity>
-          </View>
-          {/* Quantity selector */}
-          <View style={styles.quantityRow}>
-            <Text>Quantity:</Text>
-            <View style={styles.quantitySelector}>
-              <TouchableOpacity 
-                style={styles.quantityButton}
-                onPress={() => updateShoeEntry(entry.id, { quantity: Math.max(1, entry.quantity - 1) })}
-                disabled={loading || entry.quantity === 1}
-              >
-                <Text style={styles.quantityBtnText}>-</Text>
-              </TouchableOpacity>
-              <Text style={styles.quantityText}>{entry.quantity}</Text>
-              <TouchableOpacity 
-                style={styles.quantityButton}
-                onPress={() => updateShoeEntry(entry.id, { quantity: entry.quantity + 1 })}
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Order Details</Text>
+        {shoeEntries.length === 0 ? (
+          <Text style={styles.emptyState}>No shoe types added yet.</Text>
+        ) : (
+          shoeEntries.map((entry) => (
+            <View key={entry.id} style={styles.entryCard}>
+              <View style={styles.entryHeader}>
+                <Text style={styles.entryTitle}>{shoeTypes.find((type) => type.id === entry.type)?.name || 'Shoe Entry'}</Text>
+                <TouchableOpacity onPress={() => removeShoeEntry(entry.id)} disabled={loading}>
+                  <Ionicons name="trash-outline" size={20} color="#B23A48" />
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.quantityRow}>
+                <TouchableOpacity style={styles.quantityBtn} onPress={() => updateShoeEntry(entry.id, { quantity: Math.max(1, entry.quantity - 1) })} disabled={loading}>
+                  <Ionicons name="remove" size={18} color="#8B5E1A" />
+                </TouchableOpacity>
+                <Text style={styles.quantityValue}>{entry.quantity} pair(s)</Text>
+                <TouchableOpacity style={styles.quantityBtn} onPress={() => updateShoeEntry(entry.id, { quantity: entry.quantity + 1 })} disabled={loading}>
+                  <Ionicons name="add" size={18} color="#8B5E1A" />
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                style={styles.entryInput}
+                value={entry.material}
+                onChangeText={(value) => updateShoeEntry(entry.id, { material: value })}
+                placeholder="Material, e.g. suede, leather, mesh"
+                editable={!loading}
+              />
+              <TextInput
+                style={styles.entryInput}
+                value={entry.condition}
+                onChangeText={(value) => updateShoeEntry(entry.id, { condition: value })}
+                placeholder="Condition, e.g. worn, stained, delicate"
+                editable={!loading}
+              />
+              <TextInput
+                style={[styles.entryInput, styles.notesInput]}
+                value={entry.notes}
+                onChangeText={(value) => updateShoeEntry(entry.id, { notes: value })}
+                placeholder="Pair-specific notes"
+                editable={!loading}
+                multiline
+              />
+            </View>
+          ))
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Finishing Add-Ons</Text>
+        <View style={styles.addOnGrid}>
+          {addOns.map((addOn) => {
+            const selected = selectedAddOns.includes(addOn.id);
+            return (
+              <TouchableOpacity
+                key={addOn.id}
+                style={[styles.addOnCard, selected && styles.addOnCardSelected]}
+                onPress={() => toggleAddOn(addOn.id)}
                 disabled={loading}
               >
-                <Text style={styles.quantityBtnText}>+</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          {/* Material selector (if applicable) */}
-          {['leather-dress', 'suede', 'boots-ankle', 'boots-knee'].includes(entry.type) && (
-            <View style={styles.materialRow}>
-              <Text>Material:</Text>
-              <View style={styles.materialChips}>
-                {['standard', 'suede', 'exotic'].map(material => (
-                  <TouchableOpacity
-                    key={material}
-                    style={[styles.materialChip, entry.material === material && styles.materialChipSelected]}
-                    onPress={() => updateShoeEntry(entry.id, { material })}
-                    disabled={loading}
-                  >
-                    <Text style={styles.materialChipText}>{material === 'standard' ? 'Standard' : material.charAt(0).toUpperCase() + material.slice(1)}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-          {/* Condition selector */}
-          <View style={styles.conditionRow}>
-            <Text>Condition:</Text>
-            <View style={styles.conditionChips}>
-              {['good', 'worn', 'very-dirty'].map(condition => (
-                <TouchableOpacity
-                  key={condition}
-                  style={[styles.conditionChip, entry.condition === condition && styles.conditionChipSelected]}
-                  onPress={() => updateShoeEntry(entry.id, { condition })}
-                  disabled={loading}
-                >
-                  <Text style={[styles.conditionText, entry.condition === condition && styles.conditionTextSelected]}>{condition === 'good' ? 'Good' : condition === 'worn' ? 'Worn' : 'Very Dirty'}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          {/* Entry price */}
-          <View style={styles.entryPrice}>
-            <Text style={styles.entryPriceLabel}>Price:</Text>
-            <Text style={styles.entryPriceValue}>${calculateShoePrice(entry).toFixed(2)}</Text>
-          </View>
-        </View>
-      ))}
-
-      {/* Add-Ons Section */}
-      <View style={styles.card}>
-        <Text style={styles.sectionLabel}>Add-On Services</Text>
-        <View style={styles.gridRow}>
-          {addOns.map(addOn => (
-            <TouchableOpacity
-              key={addOn.id}
-              style={[styles.addOnCard, selectedAddOns.includes(addOn.id) && styles.addOnCardSelected]}
-              onPress={() => {
-                if (selectedAddOns.includes(addOn.id)) {
-                  setSelectedAddOns(prev => prev.filter(id => id !== addOn.id));
-                } else {
-                  setSelectedAddOns(prev => [...prev, addOn.id]);
-                }
-              }}
-              disabled={loading}
-            >
-              <Text style={styles.addOnIcon}>{addOn.icon}</Text>
-              <View style={styles.addOnInfo}>
+                <Text style={styles.addOnIcon}>{addOn.icon}</Text>
                 <Text style={styles.addOnName}>{addOn.name}</Text>
-                <Text style={styles.addOnPrice}>+${addOn.price.toFixed(2)}</Text>
-              </View>
-              <View style={styles.addOnCheckbox}>{selectedAddOns.includes(addOn.id) && <FontAwesome name="check" size={16} color="#4A90E2" />}</View>
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
-      {/* Special Instructions */}
       <View style={styles.card}>
-        <Text style={styles.sectionLabel}>Special Instructions</Text>
+        <Text style={styles.sectionTitle}>Special Instructions</Text>
         <TextInput
-          style={styles.specialInput}
-          placeholder="Describe any specific stains, damage, or concerns..."
+          style={styles.instructionsInput}
+          multiline
           value={specialInstructions}
           onChangeText={setSpecialInstructions}
+          placeholder="Mention color bleed concerns, sole care, odor treatment, or event deadlines."
           editable={!loading}
-          maxLength={500}
+          maxLength={400}
         />
-        <Text style={styles.charCount}>{specialInstructions.length}/500</Text>
+        <Text style={styles.helperText}>{specialInstructions.length}/400 characters</Text>
       </View>
 
-      {/* Price Breakdown Card */}
       <View style={styles.card}>
-        <Text style={styles.sectionLabel}>Price Breakdown</Text>
-        {shoeEntries.map(entry => (
-          <View key={entry.id} style={styles.priceRow}>
-            <Text>{shoeCleaningPricing.shoeTypes.find(s => s.id === entry.type)?.name} ({entry.quantity}x)</Text>
-            <Text>${calculateShoePrice(entry).toFixed(2)}</Text>
-          </View>
-        ))}
-        {selectedAddOns.length > 0 && (
-          <View style={styles.priceRow}><Text>Add-Ons</Text><Text>+${calculateAddOnsTotal().toFixed(2)}</Text></View>
-        )}
-        <View style={styles.priceRow}><Text style={styles.priceTotal}>Total</Text><Text style={styles.priceTotal}>${calculateTotal().toFixed(2)}</Text></View>
-        <Text style={styles.priceNote}>Price includes deodorizing and basic stain treatment</Text>
+        <Text style={styles.sectionTitle}>Assessment Workflow</Text>
+        <Text style={styles.workflowText}>The app records the shoe care request only. Final pricing is confirmed after intake review, material inspection, and pair condition assessment.</Text>
+        <Text style={styles.workflowMeta}>Pairs logged: {totalPairs}</Text>
       </View>
 
-      {/* Care Guide Accordion */}
       <View style={styles.card}>
-        <TouchableOpacity onPress={() => setShowCareGuide(!showCareGuide)} style={styles.careGuideToggle}>
-          <Text style={styles.sectionLabel}>Care Guide</Text>
-          <Ionicons name={showCareGuide ? 'chevron-up' : 'chevron-down'} size={20} color="#4A90E2" />
+        <TouchableOpacity style={styles.tipHeader} onPress={() => setShowCareGuide((current) => !current)}>
+          <Text style={styles.sectionTitle}>Care Guide</Text>
+          <Ionicons name={showCareGuide ? 'chevron-up' : 'chevron-down'} size={20} color="#8B5E1A" />
         </TouchableOpacity>
         {showCareGuide && (
-          <View style={styles.careGuideContent}>
-            <Text style={styles.careGuideText}>• Sneakers: Avoid harsh chemicals, air dry only.</Text>
-            <Text style={styles.careGuideText}>• Leather: Conditioning recommended after cleaning.</Text>
-            <Text style={styles.careGuideText}>• Suede: Special brush and waterproofing.</Text>
-            <Text style={styles.careGuideText}>• Boots: Store upright, avoid direct heat.</Text>
-            <Text style={styles.careGuideText}>• Sandals: Quick refresh, deodorize straps.</Text>
+          <View>
+            <Text style={styles.tipItem}>List delicate materials clearly so the team can choose the right treatment.</Text>
+            <Text style={styles.tipItem}>If a pair has color transfer or sole separation, mention it before pickup.</Text>
+            <Text style={styles.tipItem}>Use pair-specific notes when two entries need different outcomes.</Text>
           </View>
         )}
       </View>
 
-      {/* Action Buttons */}
-      <View style={styles.actionRow}>
-        <TouchableOpacity style={[styles.actionBtn, styles.secondaryBtn]} onPress={handleAddToCart} disabled={loading}>
-          {loading ? <ActivityIndicator color="#4A90E2" /> : <Text style={styles.actionBtnText}>Add to Cart</Text>}
+      <View style={styles.actionsRow}>
+        <TouchableOpacity style={styles.secondaryButton} onPress={handleAddToCart} disabled={loading}>
+          <Text style={styles.secondaryButtonText}>Add To Cart</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionBtn, styles.primaryBtn]} onPress={handleSchedulePickup} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.actionBtnTextPrimary}>Schedule Pickup</Text>}
-        </TouchableOpacity>
-      </View>
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-      {/* Related Services Section */}
-      <View style={styles.relatedRow}>
-        <TouchableOpacity style={styles.relatedBtn} onPress={() => navigation.navigate('DryCleaningScreen')}>
-          <FontAwesome name="tint" size={20} color="#4A90E2" />
-          <Text style={styles.relatedBtnText}>Dry Cleaning</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.relatedBtn} onPress={() => navigation.navigate('AlterationsScreen')}>
-          <MaterialIcons name="cut" size={20} color="#4A90E2" />
-          <Text style={styles.relatedBtnText}>Alterations</Text>
+        <TouchableOpacity style={styles.primaryButton} onPress={handleSchedulePickup} disabled={loading}>
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>Schedule Pickup</Text>}
         </TouchableOpacity>
       </View>
 
-      {/* Quick Repeat Previous Order */}
-      <View style={styles.repeatRow}>
-        <TouchableOpacity style={styles.repeatBtn} onPress={handleRepeatOrder} disabled={!previousOrder || loading}>
-          <MaterialIcons name="history" size={20} color="#4A90E2" />
-          <Text style={styles.repeatBtnText}>Repeat Previous Order</Text>
+      <View style={styles.utilityRow}>
+        <TouchableOpacity style={styles.utilityButton} onPress={handleRepeatOrder} disabled={!previousOrder || loading}>
+          <Text style={styles.utilityButtonText}>Repeat Previous</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.resetBtn} onPress={handleReset} disabled={loading}>
-          <Ionicons name="refresh" size={20} color="#4A90E2" />
-          <Text style={styles.resetBtnText}>Reset Form</Text>
+        <TouchableOpacity style={styles.utilityButton} onPress={handleReset} disabled={loading}>
+          <Text style={styles.utilityButtonText}>Reset</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
-    paddingHorizontal: 16,
+    backgroundColor: '#F6F0E6',
+  },
+  content: {
+    padding: 20,
+    paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 16,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    marginBottom: 20,
   },
   headerBtn: {
-    padding: 8,
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: 'center',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
-    position: 'relative',
+    justifyContent: 'center',
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  cartBadge: {
-    position: 'absolute',
-    top: 2,
-    right: 2,
-    backgroundColor: '#4A90E2',
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-  },
-  cartBadgeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
+    color: '#2D3436',
   },
   heroCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginVertical: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    backgroundColor: '#F4E3C5',
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
   },
   heroTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  heroDesc: {
-    fontSize: 15,
-    color: '#555',
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#603813',
     marginBottom: 8,
   },
-  badgeRow: {
+  heroText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#7A5730',
+    marginBottom: 12,
+  },
+  heroBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E3F2FD',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginTop: 4,
   },
-  badgeText: {
-    color: '#4A90E2',
-    fontSize: 13,
-    marginLeft: 6,
-  },
-  levelScroll: {
-    marginVertical: 8,
-  },
-  levelCard: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 16,
-    marginRight: 12,
-    minWidth: 140,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  levelSelected: {
-    backgroundColor: '#4A90E2',
-  },
-  levelName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  levelDesc: {
-    fontSize: 13,
-    color: '#555',
-    marginBottom: 4,
-  },
-  levelTurnaround: {
-    fontSize: 12,
-    color: '#888',
-    marginBottom: 2,
-  },
-  levelUpcharge: {
-    color: '#FF6B6B',
-    fontSize: 12,
-    marginTop: 2,
+  heroBadgeText: {
+    marginLeft: 8,
+    color: '#8B5E1A',
+    fontWeight: '700',
   },
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
     padding: 16,
-    marginVertical: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    marginBottom: 16,
   },
-  sectionLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#2D3436',
+    marginBottom: 12,
   },
-  gridRow: {
+  choiceCard: {
+    width: 200,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#FAF5EE',
+    borderWidth: 1,
+    borderColor: '#EADFD1',
+    marginRight: 12,
+  },
+  choiceCardSelected: {
+    borderColor: '#8B5E1A',
+    backgroundColor: '#F9EEDC',
+  },
+  choiceTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#603813',
+    marginBottom: 6,
+  },
+  choiceDescription: {
+    color: '#75573A',
+    lineHeight: 18,
+  },
+  typeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
-  shoeTypeCard: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
+  typeCard: {
     width: '48%',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    backgroundColor: '#FCF8F2',
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
   },
-  shoeIcon: {
-    fontSize: 32,
-    marginBottom: 4,
+  typeIcon: {
+    fontSize: 24,
+    marginBottom: 8,
   },
-  shoeName: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 2,
-  },
-  shoePrice: {
-    fontSize: 13,
-    color: '#555',
+  typeName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#2D3436',
     marginBottom: 6,
   },
-  shoeDescription: {
-    fontSize: 12,
-    color: '#888',
-    marginBottom: 4,
-    textAlign: 'center',
+  typeDescription: {
+    color: '#6C6A68',
+    lineHeight: 18,
+    minHeight: 54,
   },
-  addButton: {
-    backgroundColor: '#4A90E2',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginTop: 4,
+  typeAction: {
+    marginTop: 10,
+    color: '#8B5E1A',
+    fontWeight: '700',
   },
-  addButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 14,
+  emptyState: {
+    color: '#7C7A77',
   },
   entryCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginVertical: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    borderRadius: 18,
+    backgroundColor: '#FBF7F0',
+    padding: 14,
+    marginBottom: 12,
   },
   entryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   entryTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#2D3436',
   },
   quantityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
-  quantitySelector: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 8,
-  },
-  quantityButton: {
-    backgroundColor: '#E0E0E0',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginHorizontal: 4,
-    minWidth: 32,
+  quantityBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F2E6D4',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quantityBtnText: {
+  quantityValue: {
     fontSize: 18,
-    color: '#333',
-    fontWeight: 'bold',
+    fontWeight: '700',
+    color: '#603813',
   },
-  quantityText: {
-    fontSize: 16,
-    color: '#333',
-    fontWeight: 'bold',
-    minWidth: 24,
-    textAlign: 'center',
+  entryInput: {
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    padding: 12,
+    color: '#2D3436',
+    marginBottom: 10,
   },
-  materialRow: {
+  notesInput: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  addOnGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  materialChips: {
-    flexDirection: 'row',
-    marginLeft: 8,
-  },
-  materialChip: {
-    backgroundColor: '#E0E0E0',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginRight: 8,
-  },
-  materialChipSelected: {
-    backgroundColor: '#4A90E2',
-  },
-  materialChipText: {
-    color: '#333',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  conditionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  conditionChips: {
-    flexDirection: 'row',
-    marginLeft: 8,
-  },
-  conditionChip: {
-    backgroundColor: '#E0E0E0',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginRight: 8,
-  },
-  conditionChipSelected: {
-    backgroundColor: '#4A90E2',
-  },
-  conditionText: {
-    color: '#333',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  conditionTextSelected: {
-    color: '#fff',
-  },
-  entryPrice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  entryPriceLabel: {
-    fontSize: 14,
-    color: '#333',
-    marginRight: 8,
-  },
-  entryPriceValue: {
-    fontSize: 15,
-    color: '#4A90E2',
-    fontWeight: 'bold',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   addOnCard: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
     width: '48%',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    backgroundColor: '#FBF7F0',
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#EFE3D5',
   },
   addOnCardSelected: {
-    borderWidth: 2,
-    borderColor: '#4A90E2',
+    borderColor: '#8B5E1A',
+    backgroundColor: '#F9EEDC',
   },
   addOnIcon: {
-    fontSize: 24,
-    marginBottom: 4,
-  },
-  addOnInfo: {
-    alignItems: 'center',
+    fontSize: 22,
+    marginBottom: 8,
   },
   addOnName: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: 'bold',
+    fontWeight: '700',
+    color: '#603813',
   },
-  addOnPrice: {
-    fontSize: 13,
-    color: '#555',
-    marginBottom: 2,
+  instructionsInput: {
+    minHeight: 120,
+    borderRadius: 16,
+    backgroundColor: '#FBF7F0',
+    padding: 14,
+    textAlignVertical: 'top',
+    color: '#2D3436',
   },
-  addOnCheckbox: {
-    marginTop: 4,
-  },
-  specialInput: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 15,
-    color: '#333',
-    minHeight: 44,
-    marginBottom: 4,
-  },
-  charCount: {
-    fontSize: 12,
-    color: '#888',
+  helperText: {
+    marginTop: 10,
+    color: '#7C7A77',
     textAlign: 'right',
   },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
+  workflowText: {
+    color: '#5E5952',
+    lineHeight: 21,
+    marginBottom: 10,
   },
-  priceTotal: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4A90E2',
+  workflowMeta: {
+    color: '#8B5E1A',
+    fontWeight: '700',
   },
-  priceNote: {
-    fontSize: 12,
-    color: '#888',
-    marginTop: 4,
-  },
-  careGuideToggle: {
+  tipHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
   },
-  careGuideContent: {
-    marginTop: 4,
+  tipItem: {
+    color: '#5E5952',
+    lineHeight: 20,
+    marginTop: 8,
   },
-  careGuideText: {
-    fontSize: 13,
-    color: '#555',
-    marginBottom: 2,
-  },
-  actionRow: {
+  actionsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: 16,
+    marginBottom: 12,
   },
-  actionBtn: {
+  secondaryButton: {
     flex: 1,
-    borderRadius: 8,
-    paddingVertical: 14,
-    marginHorizontal: 4,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingVertical: 16,
     alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 120,
+    borderWidth: 1,
+    borderColor: '#D9D0C4',
+    marginRight: 6,
   },
-  primaryBtn: {
-    backgroundColor: '#4A90E2',
+  secondaryButtonText: {
+    color: '#2D3436',
+    fontWeight: '700',
   },
-  secondaryBtn: {
-    backgroundColor: '#E0E0E0',
-  },
-  actionBtnText: {
-    color: '#333',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  actionBtnTextPrimary: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#D32F2F',
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  relatedRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginVertical: 8,
-  },
-  relatedBtn: {
-    flexDirection: 'row',
+  primaryButton: {
+    flex: 1,
+    backgroundColor: '#8B5E1A',
+    borderRadius: 18,
+    paddingVertical: 16,
     alignItems: 'center',
-    backgroundColor: '#E3F2FD',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginHorizontal: 8,
-  },
-  relatedBtnText: {
-    color: '#4A90E2',
-    fontWeight: 'bold',
     marginLeft: 6,
-    fontSize: 15,
   },
-  repeatRow: {
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  utilityRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginVertical: 8,
+    justifyContent: 'space-between',
   },
-  repeatBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E0E0E0',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginHorizontal: 8,
+  utilityButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
-  repeatBtnText: {
-    color: '#333',
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 15,
-  },
-  resetBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E0E0E0',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginHorizontal: 8,
-  },
-  resetBtnText: {
-    color: '#4A90E2',
-    fontWeight: 'bold',
-    marginLeft: 6,
-    fontSize: 15,
+  utilityButtonText: {
+    color: '#6E685E',
+    fontWeight: '600',
   },
 });
